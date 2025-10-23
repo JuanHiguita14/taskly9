@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  # Servicio 1: Laravel/PHP
+  app:
+    # Construye la imagen usando el Dockerfile que definimos
+    build:
+      context: .
+      dockerfile: Dockerfile.php
+    image: taskly-app:latest
+    container_name: taskly_app
+    restart: unless-stopped
+    # Mapea el volumen para que los cambios de código se reflejen sin reconstruir la imagen
+    volumes:
+      - .:/var/www
+    environment:
+      # Variables de entorno para Laravel
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-laravel} # Usa variable de entorno o 'laravel' por defecto
+      DB_USERNAME: ${DB_USERNAME:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+    networks:
+      - taskly-network
+
+  # Servicio 2: Nginx (Servidor Web)
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.nginx
+    image: taskly-nginx:latest
+    container_name: taskly_web
+    restart: unless-stopped
+    ports:
+      # Mapea el puerto 80 del contenedor al puerto 80 del host (o cambia a 8080:80)
+      - "8080:80"
+    volumes:
+      # Monta el código fuente y el archivo de log de Nginx
+      - .:/var/www
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app # Asegura que PHP-FPM se inicie antes que Nginx
+    networks:
+      - taskly-network
+
+  # Servicio 3: Base de Datos MySQL (o PostgreSQL)
+  db:
+    image: mysql:8.0
+    container_name: taskly_db
+    restart: unless-stopped
+    environment:
+      # Define la base de datos de la aplicación
+      MYSQL_DATABASE: ${DB_DATABASE:-laravel} 
+      # Define la contraseña del usuario root (administrador)
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+      # Las variables MYSQL_USER y MYSQL_PASSWORD deben usarse solo para crear un *usuario secundario*,
+      # no para el usuario 'root', por eso las quitamos/comentamos.
+      # MYSQL_USER: ${DB_USERNAME:-root}
+      # MYSQL_PASSWORD: ${DB_PASSWORD:-root}
+    # ...
+    # Monta un volumen persistente para no perder los datos al detener el contenedor
+    volumes:
+      - taskly_db_data:/var/lib/mysql
+    networks:
+      - taskly-network
+
+# Redes para que los contenedores se comuniquen entre sí por el nombre del servicio (e.g., 'db')
+networks:
+  taskly-network:
+    driver: bridge
+
+# Volúmenes persistentes para la base de datos
+volumes:
+  taskly_db_data: ~

@@ -1,0 +1,41 @@
+# Carpetas de dependencias que se instalan DENTRO del contenedor
+node_modules
+venv
+vendor
+
+# Carpetas y archivos de compilación o salida
+dist
+build
+tmp
+
+# Archivos y carpetas de control de versiones
+.git
+.gitignore
+
+# Archivos de entorno y secretos (¡Crucial para la seguridad!)
+.env
+.env.*
+*.local
+
+# Archivos de caché o IDE
+.vscode
+.idea
+*.log
+
+# Directorio de dependencias de PHP
+vendor
+
+# Directorio de caché y compilación de Laravel
+bootstrap/cache
+storage/*.log
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+
+# Entorno de desarrollo, caché y secretos
+.env
+.env.*
+.git
+.gitignore
+.vscode
